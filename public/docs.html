@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>API Docs · Bonanza Gen API</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    .doc { max-width: 860px; margin: 0 auto; padding: 1.5rem; position: relative; z-index: 1; }
+    .doc h2 { margin-top: 1.75rem; font-size: 1.1rem; }
+    .doc pre {
+      background: #0b0f16; border: 1px solid var(--line); border-radius: 10px;
+      padding: 0.9rem 1rem; overflow: auto; font-family: var(--mono); font-size: 0.8rem;
+    }
+    .doc table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .doc th, .doc td { border: 1px solid var(--line); padding: 0.5rem 0.65rem; text-align: left; }
+    .doc th { background: #12161f; color: var(--muted); font-weight: 600; }
+    .back { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="doc">
+    <p><a class="back" href="/">← 控制台</a></p>
+    <h1>Bonanza Gen API</h1>
+    <p class="sub">OpenAI-compatible image generations gateway with API Key auth.</p>
+
+    <h2>Authentication</h2>
+    <p>擇一傳送 API Key：</p>
+    <pre>Authorization: Bearer YOUR_API_KEY
+x-api-key: YOUR_API_KEY
+?api_key=YOUR_API_KEY</pre>
+    <p>伺服器環境變數：<code>API_KEY</code> 或 <code>API_KEYS</code>（逗號分隔多把）。</p>
+
+    <h2>POST /v1/images/generations</h2>
+    <p>別名：<code>POST /api/generate</code></p>
+    <pre>curl -sS https://YOUR_HOST/v1/images/generations \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "a red apple on a white table, photorealistic",
+    "model": "bonanza-normal",
+    "aspectRatio": "1:1",
+    "parallel": 1
+  }'</pre>
+
+    <h3>Body 參數</h3>
+    <table>
+      <tr><th>欄位</th><th>說明</th></tr>
+      <tr><td>prompt</td><td>必填。或 messages[].content</td></tr>
+      <tr><td>model</td><td>bonanza-normal | bonanza-draft | bonanza</td></tr>
+      <tr><td>qualityPreset / quality</td><td>normal | draft（可覆寫 model）</td></tr>
+      <tr><td>aspectRatio / size</td><td>1:1, 2:3, 3:2, 9:16, 16:9 或 1024x1024</td></tr>
+      <tr><td>parallel / n</td><td>多線並行 session 數（1–8），提高撞上空閒 worker 機率</td></tr>
+      <tr><td>timeout_ms</td><td>可選；本機可加長，Vercel 仍受 60s 限制</td></tr>
+    </table>
+
+    <h3>成功回應（摘要）</h3>
+    <pre>{
+  "created": 1710000000,
+  "data": [{ "url": "https://imagen.completionshub.com/..." }],
+  "model": "bonanza-normal",
+  "bonanza": {
+    "ok": true,
+    "status": "complete",
+    "jobId": "...",
+    "imageSize": { "width": 1024, "height": 1024 },
+    "images": [{ "url": "...", "modelName": "...", "seed": 123 }]
+  }
+}</pre>
+
+    <h3>佇列超時</h3>
+    <p>HTTP <strong>504</strong>，<code>error.code = queued_timeout</code>。job 已入列但未在 gateway 時限內 complete（匿名常見）。</p>
+
+    <h2>其他端點</h2>
+    <table>
+      <tr><th>方法</th><th>路徑</th><th>說明</th></tr>
+      <tr><td>GET</td><td>/health</td><td>服務 + 上游 health/plans</td></tr>
+      <tr><td>GET</td><td>/v1/models</td><td>模型列表</td></tr>
+      <tr><td>GET</td><td>/api/auth-check</td><td>驗證 API Key</td></tr>
+    </table>
+
+    <h2>環境變數</h2>
+    <table>
+      <tr><th>變數</th><th>說明</th></tr>
+      <tr><td>API_KEY / API_KEYS</td><td>閘道金鑰（正式環境必填）</td></tr>
+      <tr><td>GENERATE_TIMEOUT_MS</td><td>預設 180000；Vercel 自動 cap ~55s</td></tr>
+      <tr><td>BONANZA_COOKIE</td><td>登入後 cookie，提高佇列優先權</td></tr>
+      <tr><td>CORS_ORIGIN</td><td>預設 *</td></tr>
+      <tr><td>PORT</td><td>本機預設 8790</td></tr>
+    </table>
+
+    <h2>部署 Vercel 免費版</h2>
+    <pre>npm i -g vercel
+cd bonanza-gen-api
+vercel
+# Project Settings → Environment Variables:
+#   API_KEY=your-long-random-secret
+vercel --prod</pre>
+    <p>注意：Hobby 計劃 Serverless <code>maxDuration=60</code>。長時間生成請用本機 <code>npm start</code>。</p>
+  </div>
+</body>
+</html>

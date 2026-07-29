@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bonanza Gen API</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg"></div>
+  <header class="top">
+    <div class="brand">
+      <span class="logo">◈</span>
+      <div>
+        <h1>Bonanza Gen API</h1>
+        <p class="sub">Professional image gateway · API Key · Vercel / Local</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="healthPill" class="pill">…</span>
+      <a class="link" href="/docs.html">API Docs</a>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <h2>API Key</h2>
+      <label class="field">
+        <span>Key（Authorization Bearer / x-api-key）</span>
+        <input id="apiKey" type="password" placeholder="dev-secret" autocomplete="off" />
+      </label>
+      <div class="row">
+        <button type="button" id="btnSaveKey" class="btn ghost">儲存到瀏覽器</button>
+        <button type="button" id="btnCheckKey" class="btn ghost">驗證 Key</button>
+      </div>
+      <p id="keyMsg" class="msg"></p>
+    </section>
+
+    <section class="card span-2">
+      <h2>生成</h2>
+      <label class="field">
+        <span>Prompt</span>
+        <textarea id="prompt" rows="4" placeholder="a single red apple on a clean white table, soft studio lighting, photorealistic, no text"></textarea>
+      </label>
+      <div class="row-3">
+        <label class="field">
+          <span>Model</span>
+          <select id="model">
+            <option value="bonanza-normal">bonanza-normal</option>
+            <option value="bonanza-draft">bonanza-draft</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Aspect</span>
+          <select id="aspect">
+            <option value="1:1">1:1</option>
+            <option value="2:3">2:3</option>
+            <option value="3:2">3:2</option>
+            <option value="9:16">9:16</option>
+            <option value="16:9">16:9</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Parallel</span>
+          <select id="parallel">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="4">4</option>
+            <option value="8">8</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <button type="button" id="btnGen" class="btn primary">Generate</button>
+        <button type="button" id="btnCurl" class="btn ghost">複製 cURL</button>
+      </div>
+      <p id="genMsg" class="msg"></p>
+    </section>
+
+    <section class="card span-3">
+      <h2>結果</h2>
+      <div id="preview" class="preview empty">尚未生成</div>
+      <pre id="rawOut" class="code"></pre>
+    </section>
+
+    <section class="card span-3">
+      <h2>端點速覽</h2>
+      <div class="endpoints">
+        <code>GET  /health</code>
+        <code>GET  /v1/models</code>
+        <code>GET  /api/auth-check</code>
+        <code>POST /v1/images/generations</code>
+        <code>POST /api/generate</code>
+      </div>
+      <p class="hint">
+        Vercel 免費版函數上限約 <strong>60s</strong>。匿名 Bonanza 常會長時間 <code>queued</code>，
+        建議本機 <code>npm start</code>（可設 <code>GENERATE_TIMEOUT_MS=180000</code>）或設定
+        <code>BONANZA_COOKIE</code> 提高優先權。
+      </p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>bonanza-gen-api v1.0 · OpenAI-compatible images API</span>
+  </footer>
+  <script src="/app.js"></script>
+</body>
+</html>

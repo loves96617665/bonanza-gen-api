@@ -1,0 +1,23 @@
+{
+  "name": "bonanza-gen-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Professional BonanzaGen image generation API gateway — API Key auth, OpenAI-compatible output, Vercel free + local long-timeout",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs",
+    "vercel": "vercel dev",
+    "deploy": "vercel --prod",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "vercel": "^41.0.0"
+  }
+}
