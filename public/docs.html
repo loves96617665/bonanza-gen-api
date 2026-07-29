@@ -26,7 +26,7 @@
   <div class="doc">
     <p><a class="back" href="/">← 控制台</a></p>
     <h1>Bonanza Gen API</h1>
-    <p class="sub">OpenAI-compatible image generations gateway with API Key auth.</p>
+    <p class="sub">OpenAI-compatible image + video (I2V) gateway with API Key auth.</p>
 
     <h2>Authentication（閘道 API Key）</h2>
     <p>擇一傳送 API Key：</p>
@@ -59,7 +59,8 @@ x-api-key: YOUR_API_KEY
     "prompt": "a red apple on a white table, photorealistic",
     "model": "bonanza-draft",
     "aspectRatio": "1:1",
-    "parallel": 2
+    "n": 1,
+    "parallel": 1
   }'</pre>
 
     <h3>Body 參數</h3>
@@ -67,9 +68,11 @@ x-api-key: YOUR_API_KEY
       <tr><th>欄位</th><th>說明</th></tr>
       <tr><td>prompt</td><td>必填。或 messages[].content</td></tr>
       <tr><td>model</td><td>bonanza-normal | bonanza-draft | bonanza</td></tr>
+      <tr><td>response_format</td><td>url（預設，/media）| b64_json</td></tr>
       <tr><td>qualityPreset / quality</td><td>normal | draft（可覆寫 model）</td></tr>
       <tr><td>aspectRatio / size</td><td>1:1, 2:3, 3:2, 9:16, 16:9 或 1024x1024</td></tr>
-      <tr><td>parallel / n</td><td>多線並行 session 數（1–8），提高撞上空閒 worker 機率</td></tr>
+      <tr><td>n / max_images</td><td>回傳張數上限（1–8，預設 1）。上游方案可能一次給多張候選，gateway 會截取</td></tr>
+      <tr><td>parallel</td><td>併發 generate session 數（1–8，非張數），提高撞上空閒 worker 機率</td></tr>
       <tr><td>timeout_ms</td><td>可選；本機可加長，Vercel 仍受 60s 限制</td></tr>
     </table>
 
@@ -90,6 +93,58 @@ x-api-key: YOUR_API_KEY
     <h3>佇列超時</h3>
     <p>HTTP <strong>504</strong>，<code>error.code = queued_timeout</code>。job 已入列但未在 gateway 時限內 complete（匿名常見）。設定 <code>BONANZA_COOKIE</code>、<code>parallel</code> 或本機加長 <code>GENERATE_TIMEOUT_MS</code>。</p>
 
+    
+    <h2>POST /v1/videos</h2>
+    <p>別名：<code>POST /api/videos</code> · <code>POST /api/animate</code> · <code>/v1/videos/generations</code></p>
+    <p>Image-to-Video clip（WS <code>type:animate</code>）。<strong>需要</strong> <code>BONANZA_COOKIE</code>。Free ~4s／段；佇列常 10–20+ 分 → <strong>請用本機</strong> <code>npm start</code>（非 Vercel 60s）。可用 <code>segments</code>/<code>seconds</code> 多段拼接（需 ffmpeg 才自動 concat）。</p>
+    <pre>curl -sS http://127.0.0.1:8790/v1/videos \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "a red apple on a white table, photorealistic",
+    "clip_prompt": "things are heating up",
+    "model": "bonanza-video",
+    "aspectRatio": "1:1",
+    "qualityPreset": "draft"
+  }'</pre>
+    <h3>影片 Body 參數</h3>
+    <table>
+      <tr><th>欄位</th><th>說明</th></tr>
+      <tr><td>image</td><td>可選。data URL / /media/id / https。有則純 I2V</td></tr>
+      <tr><td>prompt</td><td>無 image＝T2I 來源 prompt；有 image＝clip 動態句</td></tr>
+      <tr><td>clip_prompt</td><td>明確動態句（預設 things are heating up）</td></tr>
+      <tr><td>image_prompt</td><td>明確 T2I prompt</td></tr>
+      <tr><td>model</td><td>bonanza-video | bonanza-clip</td></tr>
+      <tr><td>qualityPreset</td><td>draft | normal（僅來源圖）</td></tr>
+      <tr><td>aspectRatio</td><td>同圖像</td></tr>
+      <tr><td>timeout_ms</td><td>預設 VIDEO_TIMEOUT_MS（~25min）</td></tr>
+      <tr><td>segments</td><td>1–4 段依序 animate（同圖；duration workaround）</td></tr>
+      <tr><td>seconds / duration</td><td>目標秒數 → ceil(s/4) 段（Free~4s；max 4）。<strong>非</strong>上游真 duration</td></tr>
+      <tr><td>stitch</td><td>預設 true；需系統 ffmpeg 才拼成單一 mp4</td></tr>
+      <tr><td>video model / fps</td><td><strong>不支援</strong>（伺服器固定 LTX）</td></tr>
+    </table>
+    <h3>成功回應（摘要）</h3>
+    <pre>{
+  "created": 1710000000,
+  "data": [{ "url": "/media/....", "content_type": "video/mp4" }],
+  "model": "bonanza-video",
+  "bonanza": { "ok": true, "modality": "video", "videos": [...] }
+}</pre>
+
+    <h2>POST /api/media/upload</h2>
+    <p>別名：<code>/media/upload</code> · <code>/v1/media/upload</code>。JSON base64／data URL → 本機 <code>/media/:id</code>（I2V 來源）。</p>
+    <pre>curl -sS http://127.0.0.1:8790/api/media/upload \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==","filename":"1x1.png"}'</pre>
+    <table>
+      <tr><th>欄位</th><th>說明</th></tr>
+      <tr><td>image / data / b64_json</td><td>必填。data URL 或 raw base64</td></tr>
+      <tr><td>content_type</td><td>可選；可由 magic bytes 推斷</td></tr>
+      <tr><td>filename / width / height / jobId</td><td>可選 meta</td></tr>
+    </table>
+    <p>回傳 <code>{ ok, id, path, bytes, contentType, isUploaded }</code>。控制台有「圖片上載」與生成中<strong>等待時間</strong>顯示。</p>
+
     <h2>其他端點</h2>
     <table>
       <tr><th>方法</th><th>路徑</th><th>說明</th></tr>
@@ -103,6 +158,7 @@ x-api-key: YOUR_API_KEY
       <tr><th>變數</th><th>說明</th></tr>
       <tr><td>API_KEY / API_KEYS</td><td>閘道金鑰（正式環境必填）</td></tr>
       <tr><td>GENERATE_TIMEOUT_MS</td><td>預設 180000；Vercel 自動 cap ~55s</td></tr>
+      <tr><td>VIDEO_TIMEOUT_MS</td><td>預設 1500000（~25min）；影片 Free 佇列用</td></tr>
       <tr><td>BONANZA_COOKIE</td><td>上游登入 cookie（永久寫 .env）</td></tr>
       <tr><td>CORS_ORIGIN</td><td>預設 *</td></tr>
       <tr><td>PORT</td><td>本機預設 8790</td></tr>

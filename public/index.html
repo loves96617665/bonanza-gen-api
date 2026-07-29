@@ -28,14 +28,19 @@
     <section class="card">
       <h2>API Key</h2>
       <label class="field">
-        <span>Key（Authorization Bearer / x-api-key）</span>
-        <input id="apiKey" type="password" placeholder="dev-secret" autocomplete="off" />
+        <span>Gateway Key（Authorization Bearer / x-api-key）</span>
+        <input id="apiKey" type="password" placeholder="輸入或產生金鑰，例如 dev-secret" autocomplete="off" spellcheck="false" />
       </label>
-      <div class="row">
-        <button type="button" id="btnSaveKey" class="btn ghost">儲存到瀏覽器</button>
-        <button type="button" id="btnCheckKey" class="btn ghost">驗證 Key</button>
+      <div class="row row-tight">
+        <button type="button" id="btnSaveKeyServer" class="btn primary">寫入伺服器 .env</button>
+        <button type="button" id="btnSaveKey" class="btn ghost">僅瀏覽器</button>
+        <button type="button" id="btnCheckKey" class="btn ghost">驗證</button>
+        <button type="button" id="btnGenKey" class="btn ghost">產生隨機</button>
+        <button type="button" id="btnClearKeyServer" class="btn ghost">清除伺服器 Key</button>
       </div>
+      <p id="keyServerStat" class="hint mono-hint muted">伺服器 Key：檢查中…</p>
       <p id="keyMsg" class="msg"></p>
+      <p class="hint">本機預設 Key 為 <code>dev-secret</code>（與 .env 一致）。若出現 <em>Invalid or missing API key</em>：在欄位填 <code>dev-secret</code> →「僅瀏覽器」→「驗證」。「寫入伺服器」可永久改 .env。</p>
     </section>
 
     <section class="card span-2">
@@ -58,37 +63,83 @@
           <span id="statUpstream" class="stat-value muted">—</span>
         </div>
       </div>
-      <p class="hint tight">
-        登入 <a class="link" href="https://www.bonanzagen.com" target="_blank" rel="noopener">bonanzagen.com</a>
-        後，用 Console 匯出 cookie，<strong>永久寫入</strong> 本機
-        <code>bonanza-gen-api/.env</code> 的 <code>BONANZA_COOKIE</code>，再重啟 gateway。
-        可提升佇列優先權；clip/animate 需登入。
-      </p>
-      <details class="console-box" open>
-        <summary>Console 一鍵匯出（貼到 bonanzagen.com）</summary>
-        <ol class="steps">
-          <li>瀏覽器開啟並<strong>登入</strong> https://www.bonanzagen.com</li>
-          <li><kbd>F12</kbd> → Console → 貼上下方腳本 → Enter</li>
-          <li>複製 <code>BONANZA_COOKIE=...</code>；若 HttpOnly 讀不到，改 Application → Cookies</li>
-          <li>寫入 <code>.env</code> 後執行 <code>npm start</code> 重啟</li>
+
+      <div class="login-guide">
+        <div class="guide-title">登入說明 / Login guide</div>
+        <p>
+          你已在官網登入時，Console 常顯示
+          <code>loggedIn: true</code> 但 <code>hasReadableCookie: false</code>
+          —— 因為 <code>session_token</code> 是 <strong>HttpOnly</strong>，JS 讀不到。請用下方
+          <strong>Application</strong> 或 <strong>Network</strong> 複製。
+        </p>
+        <ol class="guide-steps">
+          <li>
+            開啟
+            <a class="link" href="https://www.bonanzagen.com" target="_blank" rel="noopener">bonanzagen.com</a>
+            （保持登入）
+          </li>
+          <li><kbd>F12</kbd> → <strong>Application</strong>（應用程式）→ 左側 <strong>Cookies</strong></li>
+          <li>選 <code>https://www.bonanzagen.com</code>（必要時也看 <code>api.bonanzagen.com</code>）</li>
+          <li>
+            雙擊複製 Value：
+            <code>__Secure-better-auth.session_token</code>（必要）與
+            <code>__Secure-better-auth.session_data</code>（建議）
+          </li>
+          <li>貼到下方兩欄（或整段 Cookie 貼到大框）→ 按儲存</li>
         </ol>
-        <div class="row">
-          <button type="button" id="btnCopyConsole" class="btn primary">複製 Console 腳本</button>
-          <button type="button" id="btnCopyEnvHint" class="btn ghost">複製 .env 範例行</button>
-          <button type="button" id="btnRefreshHealth" class="btn ghost">重新整理狀態</button>
-        </div>
-        <p id="cookieMsg" class="msg"></p>
-        <pre id="consoleSnippet" class="code snip" hidden></pre>
-      </details>
+                <p class="guide-tip">
+          <strong>建議：</strong>直接把 Application 的 Value 貼到下方兩欄（不必用 Console 函式）。
+          替代：Network → <code>get-session</code> → Request Headers → <code>Cookie:</code> 整段貼大框。
+        </p>
+        <p class="guide-tip">
+          若用 Console：必須<strong>先</strong>貼上定義（
+          <button type="button" id="btnCopyBuildHelper" class="chip">複製組裝函式</button>
+          ），看到 <code>OK: 已定義</code> 後，再執行
+          <code>__buildBonanzaCookie("token值", "data值")</code>。
+          完整檢查：
+          <button type="button" id="btnCopyConsole" class="chip">完整腳本</button>。
+          只呼叫函式、沒先定義 → <code>ReferenceError</code>。
+        </p>
+        <p class="guide-en">
+          HttpOnly cookies cannot be read by document.cookie. Copy values from Application → Cookies or the Network Cookie header, then save here (writes local .env, no restart).
+        </p>
+      </div>
+
+      <div class="row-2">
+        <label class="field">
+          <span>session_token（HttpOnly · 必要）</span>
+          <input id="cookieToken" type="password" placeholder="從 Application 複製 Value" autocomplete="off" spellcheck="false" />
+        </label>
+        <label class="field">
+          <span>session_data（建議）</span>
+          <input id="cookieData" type="password" placeholder="可留空" autocomplete="off" spellcheck="false" />
+        </label>
+      </div>
+
+      <label class="field">
+        <span>或整段 Cookie / <code>BONANZA_COOKIE=...</code></span>
+        <textarea id="cookieInput" rows="3" placeholder="__Secure-better-auth.session_token=...; __Secure-better-auth.session_data=...&#10;或 Network 的 Cookie: 整段 header 值" spellcheck="false" autocomplete="off"></textarea>
+      </label>
+
+      <button type="button" id="btnSaveCookie" class="btn primary btn-block">從 Cookie 登入 / Save to .env</button>
+      <div class="row row-tight">
+        <button type="button" id="btnClearCookie" class="btn ghost">清除 Cookie</button>
+        <button type="button" id="btnComposeCookie" class="btn ghost">組裝兩欄 → 大框</button>
+        <button type="button" id="btnRefreshHealth" class="btn ghost">重新整理狀態</button>
+      </div>
+      <p id="cookiePreview" class="hint mono-hint muted" hidden></p>
+      <p id="cookieMsg" class="msg"></p>
+      <pre id="consoleSnippet" class="code snip" hidden></pre>
       <p class="hint mono-hint">
-        Cookie 名：<code>__Secure-better-auth.session_token</code> ·
+        Cookie：<code>__Secure-better-auth.session_token</code> ·
         <code>__Secure-better-auth.session_data</code>
-        · 說明見專案 <code>docs/BONANZA_COOKIE.md</code>
+        · <code>docs/BONANZA_COOKIE.md</code>
+        · <code>POST /api/cookie-config</code>
       </p>
     </section>
 
     <section class="card span-3">
-      <h2>生成</h2>
+      <h2>圖片生成</h2>
       <label class="field">
         <span>Prompt</span>
         <textarea id="prompt" rows="4" placeholder="a single red apple on a clean white table, soft studio lighting, photorealistic, no text"></textarea>
@@ -112,20 +163,163 @@
           </select>
         </label>
         <label class="field">
-          <span>Parallel</span>
-          <select id="parallel">
-            <option value="1">1</option>
-            <option value="2" selected>2</option>
+          <span>張數 n（回傳上限）</span>
+          <select id="n">
+            <option value="1" selected>1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
             <option value="4">4</option>
             <option value="8">8</option>
           </select>
         </label>
       </div>
+      <div class="row-3">
+        <label class="field">
+          <span>Parallel（併發 job，非張數）</span>
+          <select id="parallel">
+            <option value="1" selected>1</option>
+            <option value="2">2</option>
+            <option value="4">4</option>
+            <option value="8">8</option>
+          </select>
+        </label>
+        <p class="hint" style="grid-column: span 2; align-self: end; margin: 0;">
+          上游方案可能一次回多張候選；gateway 以 <code>n</code> 截取回傳張數。Parallel 只開多個 WS 搶先完成。
+        </p>
+      </div>
       <div class="row">
-        <button type="button" id="btnGen" class="btn primary">Generate</button>
+        <button type="button" id="btnGen" class="btn primary">Generate Image</button>
         <button type="button" id="btnCurl" class="btn ghost">複製 cURL</button>
+        <span id="genWait" class="wait-pill" hidden>等待 0s</span>
       </div>
       <p id="genMsg" class="msg"></p>
+    </section>
+
+    <section class="card span-3">
+      <h2>圖片上載</h2>
+      <p class="hint">
+        上傳到本機 <code>/media/:id</code>，可作 I2V 來源。上游 Free 常拒純上傳（需 Plus）；建議優先用「Generate Image」產出的 /media（含 jobId）。
+      </p>
+      <div class="row row-tight upload-row">
+        <label class="field file-field">
+          <span>選擇圖片（PNG / JPEG / WebP / GIF）</span>
+          <input id="uploadFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/*" />
+        </label>
+        <button type="button" id="btnUpload" class="btn primary">上傳到 /media</button>
+        <button type="button" id="btnUploadToVideo" class="btn ghost">填入影片來源</button>
+      </div>
+      <div id="uploadPreview" class="upload-preview empty">尚未選擇</div>
+      <p id="uploadMsg" class="msg"></p>
+      <p id="uploadPath" class="hint mono-hint muted"></p>
+    </section>
+
+    <section class="card span-3">
+      <h2>影片生成（I2V Clip）</h2>
+      <p class="hint">
+        需 <code>BONANZA_COOKIE</code>。Free 約 4 秒／段；佇列常 10–20+ 分鐘。
+        可只填圖片 prompt（先出圖再 animate），或貼 <code>/media/…</code>／上載圖／data URL 直接 I2V。
+        動態句預設 <code>things are heating up</code>（Plus 才建議自訂）。
+        上游<strong>無</strong>真 duration/fps；可用「段數／目標秒數」多段依序 animate，有系統 <code>ffmpeg</code> 時自動拼接。
+      </p>
+      <label class="field">
+        <span>Image prompt（無來源圖時：先 T2I）</span>
+        <textarea id="videoImagePrompt" rows="3" placeholder="同圖片 prompt，或留空改用上方 Prompt"></textarea>
+      </label>
+      <label class="field">
+        <span>Clip / motion prompt</span>
+        <input id="videoClipPrompt" type="text" value="things are heating up" placeholder="things are heating up" />
+      </label>
+      <label class="field">
+        <span>Negative prompt（可選）</span>
+        <input id="videoNegative" type="text" placeholder="blurry, watermark, text…" />
+      </label>
+      <label class="field">
+        <span>來源圖（可選：/media/id、https、data URL；留空則用 image prompt 生成）</span>
+        <textarea id="videoImage" rows="2" placeholder="/media/xxxx 或 data:image/…;base64,…" spellcheck="false"></textarea>
+      </label>
+      <div class="row-3">
+        <label class="field">
+          <span>Video model</span>
+          <select id="videoModel">
+            <option value="bonanza-video" selected>bonanza-video</option>
+            <option value="bonanza-clip">bonanza-clip</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Source quality</span>
+          <select id="videoQuality">
+            <option value="draft" selected>draft</option>
+            <option value="normal">normal</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Aspect</span>
+          <select id="videoAspect">
+            <option value="1:1">1:1</option>
+            <option value="2:3">2:3</option>
+            <option value="3:2">3:2</option>
+            <option value="9:16">9:16</option>
+            <option value="16:9">16:9</option>
+          </select>
+        </label>
+      </div>
+      <div class="row-3">
+        <label class="field">
+          <span>imageSize 寬（可選）</span>
+          <input id="videoWidth" type="number" min="64" max="2048" placeholder="自動" />
+        </label>
+        <label class="field">
+          <span>imageSize 高（可選）</span>
+          <input id="videoHeight" type="number" min="64" max="2048" placeholder="自動" />
+        </label>
+        <label class="field">
+          <span>timeout_ms（影片等待）</span>
+          <input id="videoTimeoutMs" type="number" min="10000" step="1000" placeholder="預設 VIDEO_TIMEOUT_MS" />
+        </label>
+      </div>
+      <div class="row-3">
+        <label class="field">
+          <span>source.jobId（可選）</span>
+          <input id="videoJobId" type="text" placeholder="來自 generate 的 job_id" spellcheck="false" />
+        </label>
+        <label class="field">
+          <span>batchIndex</span>
+          <input id="videoBatchIndex" type="number" min="0" max="16" value="0" />
+        </label>
+        <label class="field check-field">
+          <span>標記</span>
+          <label class="check-inline"><input id="videoIsUploaded" type="checkbox" /> isUploaded（上載圖）</label>
+        </label>
+      </div>
+      <div class="row-3">
+        <label class="field">
+          <span>段數 segments（多段拼接）</span>
+          <select id="videoSegments">
+            <option value="1" selected>1（~4s Free）</option>
+            <option value="2">2（~8s）</option>
+            <option value="3">3（~12s）</option>
+            <option value="4">4（~16s max）</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>目標秒數（可選，覆寫段數）</span>
+          <input id="videoSeconds" type="number" min="1" max="16" step="1" placeholder="例 8 → 2 段" />
+        </label>
+        <label class="field check-field">
+          <span>拼接</span>
+          <label class="check-inline"><input id="videoStitch" type="checkbox" checked /> stitch（需 ffmpeg）</label>
+        </label>
+      </div>
+      <p class="hint" style="margin-top:0">
+        多段 = 同一來源圖連續跑 N 次 animate（各吃一次 Free 佇列）。非上游真 duration。無 ffmpeg 時回傳多段 <code>/media</code>。
+      </p>
+      <div class="row">
+        <button type="button" id="btnVideo" class="btn primary">Generate Video</button>
+        <button type="button" id="btnVideoCurl" class="btn ghost">複製 Video cURL</button>
+        <button type="button" id="btnUseLastImage" class="btn ghost">用上次圖片 /media</button>
+        <span id="videoWait" class="wait-pill" hidden>等待 0s</span>
+      </div>
+      <p id="videoMsg" class="msg"></p>
     </section>
 
     <section class="card span-3">
@@ -140,19 +334,29 @@
         <code>GET  /health</code>
         <code>GET  /v1/models</code>
         <code>GET  /api/auth-check</code>
+        <code>GET  /media/:id</code>
+        <code>GET  /media/:id?meta=1</code>
+        <code>POST /api/media/upload</code>
+        <code>GET|POST|DELETE /api/cookie-config</code>
+        <code>GET|POST|DELETE /api/api-key-config</code>
         <code>POST /v1/images/generations</code>
         <code>POST /api/generate</code>
+        <code>POST /v1/videos</code>
+        <code>POST /api/videos</code>
+        <code>POST /api/animate</code>
       </div>
       <p class="hint">
-        Vercel 免費版函數上限約 <strong>60s</strong>。匿名 Bonanza 常會長時間 <code>queued</code>，
-        建議本機 <code>npm start</code>（<code>GENERATE_TIMEOUT_MS=180000</code>）並設定
-        <code>BONANZA_COOKIE</code> 提高優先權。上游登入僅 <strong>Google + Magic Link</strong>，皆需 Turnstile。
+        Vercel 免費版函數上限約 <strong>60s</strong>——<strong>影片請用本機</strong>
+        <code>npm start</code>（<code>VIDEO_TIMEOUT_MS</code> 預設 ~25 分）。
+        圖片建議 <code>GENERATE_TIMEOUT_MS=180000</code> + <code>BONANZA_COOKIE</code>。
+        上載：<code>POST /api/media/upload</code>（JSON base64）→ <code>/media/:id</code> 作 I2V。
+        支援參數見 <code>docs/MODELS_AND_PARAMS.md</code> 與 <a class="link" href="/docs.html">API Docs</a>。
       </p>
     </section>
   </main>
 
   <footer class="foot">
-    <span>bonanza-gen-api v1.1 · OpenAI-compatible images API · cookie via .env</span>
+    <span>bonanza-gen-api v1.4 · Image + Video (I2V) · API Key + Cookie via UI / .env</span>
   </footer>
   <script src="/app.js"></script>
 </body>

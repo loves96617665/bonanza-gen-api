@@ -143,15 +143,18 @@ npm start
   "qualityPreset": "normal | draft",
   "aspectRatio": "1:1 | 2:3 | 3:2 | 9:16 | 16:9",
   "size": "1024x1024",
-  "parallel": 1,
   "n": 1,
+  "parallel": 1,
   "timeout_ms": 120000
 }
 ```
 
+- `n`：回傳張數上限（預設 1；上游可能一次給多張候選）
+- `parallel`：併發 generate session（非張數）
+
 ### 回應
 
-- **200**：`data[].url` 有圖；`bonanza.ok=true`
+- **200**：`data[].url` 有圖；`bonanza.ok=true`；`bonanza.upstreamImageCount` 為上游候選數
 - **401**：API Key 無效
 - **504**：上游仍 `queued`（`error.code=queued_timeout`）
 - **502**：上游 failed / 連線錯誤
@@ -218,3 +221,11 @@ BONANZA_COOKIE=__Secure-better-auth.session_token=...; __Secure-better-auth.sess
 ## License
 
 Private / 自用研究閘道。請遵守 BonanzaGen 服務條款；勿濫用。
+
+
+## 上載與影片擴充參數
+
+- `POST /api/media/upload`：JSON base64／data URL → `/media/:id`
+- 影片：`negative_prompt`、`imageSize`、`jobId`、`batchIndex`、`isUploaded`、`timeout_ms`
+- UI：生成中顯示等待時間；圖片上載可填入 I2V 來源
+- 詳見 `docs/MODELS_AND_PARAMS.md` 與 `/docs.html`

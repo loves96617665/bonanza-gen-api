@@ -10,6 +10,11 @@
     { "source": "/v1/models", "destination": "/api/models" },
     { "source": "/v1/images/generations", "destination": "/api/generate" },
     { "source": "/api/v1/images/generations", "destination": "/api/generate" },
+    { "source": "/v1/videos", "destination": "/api/videos" },
+    { "source": "/v1/videos/generations", "destination": "/api/videos" },
+    { "source": "/api/v1/videos", "destination": "/api/videos" },
+    { "source": "/api/v1/videos/generations", "destination": "/api/videos" },
+    { "source": "/api/animate", "destination": "/api/videos" },
     { "source": "/api/v1/models", "destination": "/api/models" }
   ],
   "headers": [
@@ -24,6 +29,10 @@
   ],
   "functions": {
     "api/generate.js": {
+      "maxDuration": 60,
+      "memory": 256
+    },
+    "api/videos.js": {
       "maxDuration": 60,
       "memory": 256
     },

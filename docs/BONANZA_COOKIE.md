@@ -21,7 +21,23 @@ CORS_ORIGIN=*
 BONANZA_COOKIE=__Secure-better-auth.session_token=替換; __Secure-better-auth.session_data=替換
 ```
 
-修改後**必須重啟** `node server.mjs` / `npm start` 才會載入新 cookie。
+### 建議：控制台 UI 貼上（本機）
+
+1. 開啟 `http://127.0.0.1:8790/`（需 `npm start`）
+2. 填入 API Key（預設 `dev-secret`）
+3. 在「上游 Session」文字框貼上 cookie 或 `BONANZA_COOKIE=...`
+4. 按 **儲存到 .env** → 即時寫入 `process.env` + `.env`，**不必重啟**
+5. 頂部 pill 應變 **cookie ON**；`GET /health` 的 `cookieConfigured: true`
+
+API（僅本機 Node server，需 API Key）：
+
+| Method | Path | 說明 |
+|--------|------|------|
+| GET | `/api/cookie-config` | 狀態（names / preview，不含完整 secret） |
+| POST | `/api/cookie-config` | body `{ "cookie": "..." }` 儲存 |
+| DELETE | `/api/cookie-config` | 清除 |
+
+手動編輯 `.env` 後仍需重啟；經 UI/API 寫入則即時生效。
 
 ---
 
