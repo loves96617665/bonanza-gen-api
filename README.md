@@ -189,9 +189,24 @@ bonanza-gen-api/
 | `API_KEY` / `API_KEYS` | — | 閘道金鑰 |
 | `PORT` | `8790` | 本機埠 |
 | `GENERATE_TIMEOUT_MS` | `180000` | 本機等待；Vercel 自動 cap ~55s |
-| `BONANZA_COOKIE` | — | 登入後優先權 |
+| `BONANZA_COOKIE` | — | 登入後優先權（**永久寫入 `.env`**） |
 | `BONANZA_WS` | 官方 WS | 可覆寫 |
 | `CORS_ORIGIN` | `*` | CORS |
+
+## BONANZA_COOKIE（Console → 永久 .env）
+
+完整步驟：[docs/BONANZA_COOKIE.md](docs/BONANZA_COOKIE.md)
+
+1. 瀏覽器登入 https://www.bonanzagen.com
+2. F12 Console 貼上 [`scripts/console_export_cookie.js`](scripts/console_export_cookie.js)
+3. 若 HttpOnly 讀不到：Application → Cookies 複製 `__Secure-better-auth.session_token`（+ `session_data`）
+4. 寫入 **`.env`**（永久、已 gitignore）：
+
+```env
+BONANZA_COOKIE=__Secure-better-auth.session_token=...; __Secure-better-auth.session_data=...
+```
+
+5. 重啟 `npm start`
 
 ## 與逆向結論的關係
 

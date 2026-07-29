@@ -1,6 +1,73 @@
 const $ = (id) => document.getElementById(id);
 const KEY = 'bonanza_gen_api_key';
 
+/** Browser console script — paste on https://www.bonanzagen.com after login */
+const CONSOLE_EXPORT_SCRIPT = `/* BonanzaGen → BONANZA_COOKIE export (paste on bonanzagen.com) */
+(async function exportBonanzaCookie() {
+  const API = "https://api.bonanzagen.com";
+  const SITE = "https://www.bonanzagen.com";
+  const PREFERRED = [
+    "__Secure-better-auth.session_token",
+    "__Secure-better-auth.session_data",
+    "__Secure-better-auth.dont_remember",
+    "better-auth.session_token",
+    "better-auth.session_data",
+  ];
+  const all = Object.fromEntries(
+    document.cookie.split(";").map((p) => p.trim()).filter(Boolean).map((s) => {
+      const i = s.indexOf("=");
+      return i < 0 ? [s, ""] : [s.slice(0, i).trim(), s.slice(i + 1)];
+    })
+  );
+  const authKeys = Object.keys(all).filter((k) =>
+    /better-auth|session_token|session_data/i.test(k)
+  );
+  const keys = [
+    ...PREFERRED.filter((k) => all[k] != null),
+    ...authKeys.filter((k) => !PREFERRED.includes(k)),
+  ];
+  const cookieHeader = [...new Set(keys)]
+    .filter((k) => all[k] != null)
+    .map((k) => k + "=" + all[k])
+    .join("; ");
+  let session = null;
+  try {
+    const res = await fetch(API + "/api/auth/get-session", {
+      credentials: "include",
+      headers: { Accept: "application/json", Origin: SITE, Referer: SITE + "/" },
+    });
+    session = await res.json();
+  } catch (e) {
+    session = { error: String(e) };
+  }
+  const envLine = cookieHeader ? "BONANZA_COOKIE=" + cookieHeader : null;
+  const user = session && session.user;
+  console.log("[BonanzaGen] export", {
+    names: keys,
+    loggedIn: !!(user && (user.id || user.email)),
+    user: user ? { id: user.id, email: user.email } : null,
+    hasReadableCookie: !!cookieHeader,
+  });
+  if (envLine) {
+    console.log(envLine);
+    try {
+      await navigator.clipboard.writeText(envLine);
+      console.log("已複製 → 貼到 bonanza-gen-api/.env 後重啟 npm start");
+    } catch (_) {}
+  } else {
+    console.warn(
+      "HttpOnly：F12 → Application → Cookies 複製\\n" +
+        "__Secure-better-auth.session_token 與 session_data\\n" +
+        "寫成 BONANZA_COOKIE=name=val; name2=val2 永久存 .env"
+    );
+  }
+  window.__BONANZA_COOKIE_EXPORT__ = { cookieHeader, envLine, session };
+  return window.__BONANZA_COOKIE_EXPORT__;
+})();`;
+
+const ENV_HINT =
+  'BONANZA_COOKIE=__Secure-better-auth.session_token=PASTE; __Secure-better-auth.session_data=PASTE';
+
 function headers() {
   const h = { 'Content-Type': 'application/json', Accept: 'application/json' };
   const key = $('apiKey').value.trim();
@@ -11,20 +78,54 @@ function headers() {
   return h;
 }
 
+function setText(id, text, className) {
+  const el = $(id);
+  if (!el) return;
+  el.textContent = text;
+  if (className) el.className = className;
+}
+
 async function refreshHealth() {
   const pill = $('healthPill');
+  const cookiePill = $('cookiePill');
   try {
     const res = await fetch('/health');
     const data = await res.json();
-    const up = data?.upstream?.health?.status || data?.upstream?.health?.data?.status;
+    const upRaw = data?.upstream?.health;
+    const up =
+      (typeof upRaw === 'object' && (upRaw.status || upRaw?.data?.status)) ||
+      (upRaw?.error ? 'err' : '?');
     const ok = data.status === 'ok';
+    const timeoutS = Math.round((data.timeoutMs || 0) / 1000);
+    const cookieOn = Boolean(data.cookieConfigured);
+    const runtime = data.runtime || '?';
+
     pill.textContent = ok
-      ? `OK · timeout ${Math.round((data.timeoutMs || 0) / 1000)}s · upstream ${up || '?'}`
+      ? `OK · ${timeoutS}s · ${runtime}`
       : 'degraded';
     pill.className = 'pill ' + (ok ? 'ok' : 'bad');
+
+    cookiePill.textContent = cookieOn ? 'cookie ON' : 'cookie OFF';
+    cookiePill.className = 'pill ' + (cookieOn ? 'ok' : 'warn');
+    cookiePill.title = cookieOn
+      ? 'BONANZA_COOKIE 已在伺服器 .env 設定'
+      : '未設定 BONANZA_COOKIE — 匿名佇列優先權較低';
+
+    setText('statCookie', cookieOn ? '已設定（.env）' : '未設定（匿名）', cookieOn ? 'stat-value ok' : 'stat-value warn');
+    setText('statTimeout', `${timeoutS}s (${data.timeoutMs || 0} ms)`, 'stat-value');
+    setText('statRuntime', String(runtime), 'stat-value');
+    setText('statUpstream', String(up), up === 'ok' || up === 'healthy' ? 'stat-value ok' : 'stat-value');
+
+    return data;
   } catch {
     pill.textContent = 'offline';
     pill.className = 'pill bad';
+    if (cookiePill) {
+      cookiePill.textContent = 'cookie ?';
+      cookiePill.className = 'pill bad';
+    }
+    setText('statCookie', '無法連線', 'stat-value bad');
+    return null;
   }
 }
 
@@ -54,6 +155,44 @@ $('btnCheckKey').onclick = async () => {
     $('keyMsg').className = 'msg bad';
   }
 };
+
+async function copyText(text, okMsg) {
+  try {
+    await navigator.clipboard.writeText(text);
+    $('cookieMsg').textContent = okMsg;
+    $('cookieMsg').className = 'msg ok';
+    return true;
+  } catch {
+    $('cookieMsg').textContent = '無法寫入剪貼簿 — 已展開文字供手動複製';
+    $('cookieMsg').className = 'msg warn';
+    const pre = $('consoleSnippet');
+    pre.hidden = false;
+    pre.textContent = text;
+    return false;
+  }
+}
+
+if ($('btnCopyConsole')) {
+  $('btnCopyConsole').onclick = () =>
+    copyText(CONSOLE_EXPORT_SCRIPT, 'Console 腳本已複製 — 到 bonanzagen.com 貼上執行');
+}
+if ($('btnCopyEnvHint')) {
+  $('btnCopyEnvHint').onclick = () =>
+    copyText(ENV_HINT, '.env 範例行已複製 — 換成真實 token 後寫入 .env 並重啟');
+}
+if ($('btnRefreshHealth')) {
+  $('btnRefreshHealth').onclick = async () => {
+    $('cookieMsg').textContent = '重新整理…';
+    $('cookieMsg').className = 'msg';
+    const d = await refreshHealth();
+    $('cookieMsg').textContent = d
+      ? d.cookieConfigured
+        ? 'Cookie 已在伺服器生效'
+        : '伺服器尚未設定 BONANZA_COOKIE'
+      : 'health 失敗';
+    $('cookieMsg').className = 'msg ' + (d?.cookieConfigured ? 'ok' : 'warn');
+  };
+}
 
 function buildBody() {
   return {
@@ -90,7 +229,10 @@ $('btnGen').onclick = async () => {
     return;
   }
   $('btnGen').disabled = true;
-  $('genMsg').textContent = '生成中（可能需數十秒；Vercel≈60s 上限）…';
+  const cookieOn = ($('cookiePill')?.textContent || '').includes('ON');
+  $('genMsg').textContent = cookieOn
+    ? '生成中（已帶上游 cookie；draft 約 1–3 分鐘）…'
+    : '生成中（匿名佇列常 60–180s+；建議設定 BONANZA_COOKIE）…';
   $('genMsg').className = 'msg warn';
   $('preview').className = 'preview empty';
   $('preview').textContent = '等待上游…';
@@ -111,12 +253,16 @@ $('btnGen').onclick = async () => {
     if (url) {
       $('preview').className = 'preview';
       $('preview').innerHTML = `<img alt="result" src="${url.replace(/"/g, '')}" />`;
-      $('genMsg').textContent = `完成 ${res.status} · ${ms}ms`;
+      const modelName = data?.bonanza?.images?.[0]?.modelName || data?.model || '';
+      $('genMsg').textContent = `完成 ${res.status} · ${ms}ms${modelName ? ' · ' + modelName : ''}`;
       $('genMsg').className = 'msg ok';
     } else {
       $('preview').className = 'preview empty';
       $('preview').textContent = data?.error?.code || data?.bonanza?.status || '無圖片';
-      const msg = data?.error?.message || data?.bonanza?.note || `HTTP ${res.status}`;
+      let msg = data?.error?.message || data?.bonanza?.note || `HTTP ${res.status}`;
+      if (res.status === 504 || data?.error?.code === 'queued_timeout') {
+        msg += ' — 可設 BONANZA_COOKIE 或加大 parallel / GENERATE_TIMEOUT_MS';
+      }
       $('genMsg').textContent = `${msg} · ${ms}ms`;
       $('genMsg').className = 'msg ' + (res.status === 504 ? 'warn' : 'bad');
     }
@@ -129,7 +275,6 @@ $('btnGen').onclick = async () => {
   }
 };
 
-// defaults
 if (!$('prompt').value) {
   $('prompt').value =
     'a single red apple on a clean white table, soft studio lighting, photorealistic, no text';
