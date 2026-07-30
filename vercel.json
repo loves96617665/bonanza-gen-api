@@ -2,7 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
   "framework": null,
-  "buildCommand": null,
+  "buildCommand": "",
+  "installCommand": "npm install",
   "outputDirectory": "public",
   "rewrites": [
     { "source": "/health", "destination": "/api/health" },
@@ -15,7 +16,8 @@
     { "source": "/api/v1/videos", "destination": "/api/videos" },
     { "source": "/api/v1/videos/generations", "destination": "/api/videos" },
     { "source": "/api/animate", "destination": "/api/videos" },
-    { "source": "/api/v1/models", "destination": "/api/models" }
+    { "source": "/api/v1/models", "destination": "/api/models" },
+    { "source": "/api/auth-check", "destination": "/api/auth-check" }
   ],
   "headers": [
     {
@@ -25,24 +27,20 @@
         { "key": "Access-Control-Allow-Methods", "value": "GET, POST, OPTIONS" },
         { "key": "Access-Control-Allow-Headers", "value": "Authorization, Content-Type, x-api-key" }
       ]
+    },
+    {
+      "source": "/v1/(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Access-Control-Allow-Methods", "value": "GET, POST, OPTIONS" },
+        { "key": "Access-Control-Allow-Headers", "value": "Authorization, Content-Type, x-api-key" }
+      ]
     }
   ],
   "functions": {
-    "api/generate.js": {
+    "api/*.js": {
       "maxDuration": 60,
       "memory": 256
-    },
-    "api/videos.js": {
-      "maxDuration": 60,
-      "memory": 256
-    },
-    "api/health.js": {
-      "maxDuration": 10,
-      "memory": 128
-    },
-    "api/models.js": {
-      "maxDuration": 10,
-      "memory": 128
     }
   }
 }

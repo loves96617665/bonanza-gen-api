@@ -63,10 +63,46 @@ curl -X POST https://YOUR_PROJECT.vercel.app/v1/images/generations ^
 
 | 項目 | 說明 |
 |------|------|
-| `maxDuration` | Hobby **60 秒**（`vercel.json` 已設） |
+| `maxDuration` | Hobby **60 秒**（`api/*.js` 的 `export const config` + `vercel.json` `functions`） |
 | 冷啟動 | 首次請求可能較慢 |
 | 匿名上游 | 常 queued > 60s → **504 queued_timeout** |
-| 解法 | 本機 `npm start` 長超時；或 `BONANZA_COOKIE`；或 `parallel` |
+| 影片 | Hobby 60s **幾乎一定不夠** Free 佇列；影片請用本機 `npm start` |
+| 解法 | 本機長超時；或 `BONANZA_COOKIE`；或 `parallel` |
+
+## 常見錯誤：`api/videos.js` doesn't match any Serverless Functions
+
+訊息類似：
+
+`The pattern "api/videos.js" defined in functions doesn't match any Serverless Functions inside the api directory.`
+
+代表 **`vercel.json` 的 `functions` 路徑對不到實際被辨識的函式**（不是本機 Node 閘道壞掉）。
+
+### 已採用的修正
+
+- `vercel.json` 改為 glob：`"api/*.js": { "maxDuration": 60, "memory": 256 }`（涵蓋 `videos` / `generate` / `health` / `models` / `auth-check`）
+- 各 `api/*.js` 仍有 `export const config = { maxDuration: … }` 作為備援
+
+### 若仍出現
+
+1. **Root Directory** 必須是專案根（含 `api/` 與 `vercel.json` 的那層），不要指到 `public/`
+2. **Framework Preset:** Other；**Output Directory:** `public`；**Build Command:** 空
+3. 用 **CLI 從本機目錄部署**（確保 `api/videos.js` 有被上傳）：
+   ```bat
+   cd /d "I:\新增資料夾 (3)\新增資料夾\bonanza-gen-api"
+   npx vercel --prod
+   ```
+4. 若從 **Git** 部署：確認 remote 已包含 `api/videos.js`（未 commit 的檔不會上線）
+5. 仍失敗可暫時 **刪除** `vercel.json` 裡整個 `"functions"` 區塊，只靠各檔 `export const config` 的 `maxDuration`
+6. Dashboard → Project → Settings → 確認沒有把 `api` 當靜態忽略
+
+### 本機影片（建議）
+
+Vercel Hobby 不適合長佇列影片；請：
+
+```bat
+npm start
+:: http://127.0.0.1:8790  →  POST /v1/videos
+```
 
 ## 本機對照
 

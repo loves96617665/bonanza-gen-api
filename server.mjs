@@ -44,10 +44,12 @@ import {
   handleVideo,
   handleAuthCheck,
   handleCookieConfig,
+  handleAccounts,
   handleApiKeyConfig,
   handleMediaUpload,
   handleMediaMeta,
 } from './lib/handler.js';
+import { seedFromEnvIfEmpty, getPublicStatus } from './lib/account-pool.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(__dirname, 'public');
@@ -223,6 +225,20 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (
+      url.pathname === '/api/accounts' ||
+      url.pathname === '/accounts' ||
+      url.pathname.startsWith('/api/accounts/') ||
+      url.pathname.startsWith('/accounts/')
+    ) {
+      const body =
+        req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH'
+          ? await readBody(req)
+          : {};
+      const r = await handleAccounts({ req, url, body, method: req.method });
+      return sendJson(res, r.status, r.body);
+    }
+
+    if (
       url.pathname === '/api/api-key-config' ||
       url.pathname === '/api-key-config' ||
       url.pathname === '/api/gateway-key'
@@ -319,16 +335,20 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+seedFromEnvIfEmpty();
+
 server.listen(PORT, '0.0.0.0', () => {
+  const pool = getPublicStatus();
   console.log(`[bonanza-gen-api] http://127.0.0.1:${PORT}`);
   console.log(`  Open UI: http://127.0.0.1:${PORT}/  (or /ui)`);
   console.log(`  API_KEY set: ${cfg.apiKeys.length > 0}`);
   console.log(`  timeoutMs: ${cfg.timeoutMs}  videoTimeoutMs: ${cfg.videoTimeoutMs}`);
-  console.log(`  cookie: ${cfg.bonanzaCookie ? 'yes' : 'no'}`);
+  console.log(`  cookie: ${cfg.bonanzaCookie ? 'yes' : 'no'}  accounts: ${pool.enabled}/${pool.count} (${pool.strategy})`);
   console.log(`  POST /v1/images/generations  |  POST /api/generate`);
   console.log(`  POST /v1/videos  |  POST /api/videos  |  POST /api/animate`);
   console.log(`  POST /api/media/upload  |  GET /media/:id  |  GET /media/:id?meta=1`);
   console.log(`  GET  /health  /models  /api/auth-check`);
   console.log(`  GET|POST|DELETE /api/cookie-config  (local BONANZA_COOKIE)`);
+  console.log(`  GET|POST|PATCH|DELETE /api/accounts  (multi-cookie pool)`);
   console.log(`  GET|POST|DELETE /api/api-key-config  (local API_KEY)`);
 });

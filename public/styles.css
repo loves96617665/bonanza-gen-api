@@ -491,3 +491,23 @@ kbd {
 @media (max-width: 860px) {
   .row-2 { grid-template-columns: 1fr; }
 }
+
+/* Account pool list */
+.acc-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.acc-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  padding: 10px 12px; border-radius: 10px;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+  font-size: 13px;
+}
+.acc-row .acc-id { opacity: 0.65; font-family: ui-monospace, monospace; font-size: 11px; }
+.acc-row .acc-label { font-weight: 600; }
+.acc-row.disabled { opacity: 0.55; }
+.acc-row .acc-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.acc-row .chip-mini {
+  font-size: 11px; padding: 2px 8px; border-radius: 999px;
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+}
+.acc-row .chip-mini.warn { border-color: rgba(255,180,80,0.45); color: #f0c674; }
+.acc-row .chip-mini.ok { border-color: rgba(80,200,120,0.45); color: #7dcea0; }
+.acc-row .acc-actions { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }

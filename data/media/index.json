@@ -1,0 +1,471 @@
+{
+  "items": {
+    "b2e3cfc7-1309-4fb9-a5b1-4d5b3076d1eb": {
+      "file": "b2e3cfc7-1309-4fb9-a5b1-4d5b3076d1eb.png",
+      "contentType": "image/png",
+      "bytes": 70,
+      "createdAt": 1785334436000,
+      "sourceUrl": "test"
+    },
+    "6131d6c7-790e-405a-80b7-615be22b93ed": {
+      "file": "6131d6c7-790e-405a-80b7-615be22b93ed.webp",
+      "contentType": "image/webp",
+      "bytes": 35726,
+      "createdAt": 1785334568915,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/ee1bd679-3081-474f-b36b-24ad93c024d9?token=4c87baea-69b1-4441-b566-5ab4398de95d"
+    },
+    "a400462c-6db3-434a-a521-5fa7bc9f5b0b": {
+      "file": "a400462c-6db3-434a-a521-5fa7bc9f5b0b.webp",
+      "contentType": "image/webp",
+      "bytes": 43376,
+      "createdAt": 1785334569717,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/3a4c64a9-9f38-4e03-9810-d0558811be8c?token=79bf98b5-6ebf-44e9-871c-6da05d141425"
+    },
+    "fb737312-4327-4469-9553-76b2ac90568d": {
+      "file": "fb737312-4327-4469-9553-76b2ac90568d.webp",
+      "contentType": "image/webp",
+      "bytes": 36194,
+      "createdAt": 1785334570845,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/2722eff2-594d-4ed2-be6c-0da61b8c55af?token=5af3822a-f796-4c20-b105-b20bb61732f1"
+    },
+    "405a093b-3c48-4104-b467-373fbbaf1d5f": {
+      "file": "405a093b-3c48-4104-b467-373fbbaf1d5f.webp",
+      "contentType": "image/webp",
+      "bytes": 42344,
+      "createdAt": 1785334649933,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/f34a7385-d86a-4049-916f-453fdaed34d9?token=bc80cb14-8588-4d21-824c-c5ad0e0841db"
+    },
+    "ebc71f28-7f6c-4f34-aba8-343662d510c7": {
+      "file": "ebc71f28-7f6c-4f34-aba8-343662d510c7.webp",
+      "contentType": "image/webp",
+      "bytes": 27036,
+      "createdAt": 1785334650544,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/8b7dea54-074b-46a5-b40b-bd854d6d0cb7?token=2814d73e-1e01-46d5-951a-997ac4257153"
+    },
+    "5ec62fc7-8e1b-4550-b394-595f7443832b": {
+      "file": "5ec62fc7-8e1b-4550-b394-595f7443832b.webp",
+      "contentType": "image/webp",
+      "bytes": 46770,
+      "createdAt": 1785334651357,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/f760e35b-6a9a-499f-bb7a-1c71632450e9?token=8af6962b-9434-48c3-9422-4fbd17b553f7"
+    },
+    "90bd9ac3-bcbb-411d-ad7d-b9c9b51ae906": {
+      "file": "90bd9ac3-bcbb-411d-ad7d-b9c9b51ae906.webp",
+      "contentType": "image/webp",
+      "bytes": 30528,
+      "createdAt": 1785334654975,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/6f268f0f-6889-4b88-a1c5-7d7fb7012e65?token=d162a6af-7dea-4814-a934-86e315d49ccc"
+    },
+    "bd2f084e-11aa-4449-84ab-b6f363290bc3": {
+      "file": "bd2f084e-11aa-4449-84ab-b6f363290bc3.webp",
+      "contentType": "image/webp",
+      "bytes": 43320,
+      "createdAt": 1785334655590,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/f52e95bc-e9b7-4ecd-adb5-736b9f536bd4?token=7422f87b-df4d-46e4-8e91-d3efc8c8fcd9"
+    },
+    "13c859c1-52ab-4c51-a82c-f83d8ecd0552": {
+      "file": "13c859c1-52ab-4c51-a82c-f83d8ecd0552.webp",
+      "contentType": "image/webp",
+      "bytes": 42798,
+      "createdAt": 1785334656222,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/030bb44f-c710-4f40-933b-c7e1d8a808e2?token=72d98ae0-f2d6-45d7-a4aa-f48ebc4624c7"
+    },
+    "e3c7a91e-ed81-4008-9cbd-dc686f583bbc": {
+      "file": "e3c7a91e-ed81-4008-9cbd-dc686f583bbc.webp",
+      "contentType": "image/webp",
+      "bytes": 203988,
+      "createdAt": 1785334873524,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/e1f6626d-ea74-45da-bbb7-d427710bd29e?token=4920db28-b455-43ab-b1d3-dd298b26ddb8"
+    },
+    "fda12025-8177-47ce-8b4d-a63324155143": {
+      "file": "fda12025-8177-47ce-8b4d-a63324155143.webp",
+      "contentType": "image/webp",
+      "bytes": 208272,
+      "createdAt": 1785334874694,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/23a5bb09-e7f5-4aff-b61b-56ec92c6b1fe?token=9ade6297-ca95-4bf4-81db-6ad0d5b54a30"
+    },
+    "9a996c48-da2f-4d47-90db-0a5054eb495f": {
+      "file": "9a996c48-da2f-4d47-90db-0a5054eb495f.webp",
+      "contentType": "image/webp",
+      "bytes": 98868,
+      "createdAt": 1785334875304,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/b04ce0cd-6cae-429f-9deb-40697d4eaf0c?token=52e13070-15a2-4236-8895-c3744c75c4f6"
+    },
+    "434dbe13-c88e-475d-8c91-37779ea0875e": {
+      "file": "434dbe13-c88e-475d-8c91-37779ea0875e.webp",
+      "contentType": "image/webp",
+      "bytes": 199430,
+      "createdAt": 1785339470506,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/5eb22d29-7c7d-46f3-8991-e26a401aff98?token=c797244f-0000-4b25-8917-b6473d7dd19c"
+    },
+    "b58088c6-c31b-41d1-9bb7-8f75bfc1cea6": {
+      "file": "b58088c6-c31b-41d1-9bb7-8f75bfc1cea6.webp",
+      "contentType": "image/webp",
+      "bytes": 219632,
+      "createdAt": 1785339471131,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/d023300c-b337-447e-97e4-a90d602424b5?token=b277064e-ce75-4412-9bf3-a3c761d39e5e"
+    },
+    "235062af-3d17-4fb4-bf6c-618df5e233c2": {
+      "file": "235062af-3d17-4fb4-bf6c-618df5e233c2.webp",
+      "contentType": "image/webp",
+      "bytes": 208924,
+      "createdAt": 1785339472428,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/0f9332fc-1457-4b1a-84d4-811057a4d138?token=45174ccc-05f2-42e7-83a7-0589a0cc1138"
+    },
+    "5ea627eb-a232-4929-800e-d348c1bf547c": {
+      "file": "5ea627eb-a232-4929-800e-d348c1bf547c.webp",
+      "contentType": "image/webp",
+      "bytes": 153620,
+      "createdAt": 1785339499230,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/b12f77c5-8d31-4d80-9ff1-500925a45896?token=bf156d39-92f3-4b0a-bea3-ad3cc65ffc28"
+    },
+    "9fab34ec-4c1c-441f-a3db-a805ef2489b2": {
+      "file": "9fab34ec-4c1c-441f-a3db-a805ef2489b2.webp",
+      "contentType": "image/webp",
+      "bytes": 213786,
+      "createdAt": 1785339500261,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/068d0961-fbf6-45f7-8e53-dc8c67c3ceba?token=7e297191-5933-49d6-942f-309d23dca241"
+    },
+    "c57e4c87-0967-4bb3-8b86-1d184047797b": {
+      "file": "c57e4c87-0967-4bb3-8b86-1d184047797b.webp",
+      "contentType": "image/webp",
+      "bytes": 243348,
+      "createdAt": 1785339501246,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/37a1412f-b31c-444f-9029-12ba821c3068?token=a1aa0567-e36f-4015-bd8b-6c69fafd06c0"
+    },
+    "5fd59a0b-e04e-4768-aa39-cd8500289f69": {
+      "file": "5fd59a0b-e04e-4768-aa39-cd8500289f69.webp",
+      "contentType": "image/webp",
+      "bytes": 58670,
+      "createdAt": 1785341147799,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/e5ad6cd0-1fed-4134-9c26-3cec3007a44c?token=e1c7e23e-10c5-4676-9813-545680c71614"
+    },
+    "2524f042-0bfd-49ec-be50-e4a16f72f60a": {
+      "file": "2524f042-0bfd-49ec-be50-e4a16f72f60a.webp",
+      "contentType": "image/webp",
+      "bytes": 40676,
+      "createdAt": 1785341148411,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/b6dab5e4-2160-478a-9af2-d022ebc712d4?token=d1acea5e-988a-481b-993f-dd26b08eb70e"
+    },
+    "159b72eb-0749-475e-83a3-50a81f1be6e8": {
+      "file": "159b72eb-0749-475e-83a3-50a81f1be6e8.webp",
+      "contentType": "image/webp",
+      "bytes": 69706,
+      "createdAt": 1785341149023,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/33b9bc4c-bb4d-4c16-83c2-54db05bf5dc4?token=87bdf2a5-1c93-4a3b-8549-d23608e43b39"
+    },
+    "fee3ba3e-3e28-4186-858c-b61308071374": {
+      "file": "fee3ba3e-3e28-4186-858c-b61308071374.webp",
+      "contentType": "image/webp",
+      "bytes": 57490,
+      "createdAt": 1785341394468,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/98df4926-db03-4f67-a57e-c314bf9428e2?token=627e8665-c330-42c2-8f2a-5f4e25878225"
+    },
+    "8d89a3fd-5810-4213-93a4-25ed56bec90e": {
+      "file": "8d89a3fd-5810-4213-93a4-25ed56bec90e.webp",
+      "contentType": "image/webp",
+      "bytes": 55348,
+      "createdAt": 1785341395767,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/d19d368b-c559-4e68-b58c-88f52cf35317?token=635a09db-5dc9-414f-ba87-d6b8b34fde45"
+    },
+    "26744bf9-9f84-4aa9-b645-4e47cc5de82c": {
+      "file": "26744bf9-9f84-4aa9-b645-4e47cc5de82c.webp",
+      "contentType": "image/webp",
+      "bytes": 57128,
+      "createdAt": 1785341396552,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/5fb4eccc-7f37-4c95-81db-478f845e81fd?token=f85a8ba2-2b90-44c8-a58f-d6cbc53c20f9"
+    },
+    "56ca248e-9d8c-49eb-9674-79c92fafa5bc": {
+      "file": "56ca248e-9d8c-49eb-9674-79c92fafa5bc.mp4",
+      "contentType": "video/mp4",
+      "bytes": 565875,
+      "createdAt": 1785341451230,
+      "sourceUrl": "https://api.bonanzagen.com/api/media/38d716ec-5bda-4f0b-a5cb-070330ea58ba?token=19c57bfc-2bf5-408a-af4d-138bb8a1d316"
+    },
+    "63b72dae-7895-4a15-ae9f-2a2105dbeba4": {
+      "file": "63b72dae-7895-4a15-ae9f-2a2105dbeba4.webp",
+      "contentType": "image/webp",
+      "bytes": 45160,
+      "createdAt": 1785341500714,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/309c09bd-d13f-41c1-8e2f-53909480eab4?token=81d3dab2-4baa-42fc-8be5-2ebdd6d4abdb"
+    },
+    "0062f952-de08-4ebd-9f0d-9eab9ef2df79": {
+      "file": "0062f952-de08-4ebd-9f0d-9eab9ef2df79.webp",
+      "contentType": "image/webp",
+      "bytes": 75412,
+      "createdAt": 1785341501506,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/b768f460-966a-48f3-b04d-f71c4818b27d?token=436cf798-8429-42bf-8872-b93723a4e4b7"
+    },
+    "a19512bc-56fc-4dc8-a3ae-4b21d87e559d": {
+      "file": "a19512bc-56fc-4dc8-a3ae-4b21d87e559d.webp",
+      "contentType": "image/webp",
+      "bytes": 48148,
+      "createdAt": 1785341502296,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/15a6c212-fc1a-493e-963f-e2ccff4e2116?token=8424ba9f-1565-40d5-a91e-1fd9f1d11fc4"
+    },
+    "748b2d99-ae44-4a0f-af95-b64c9319a987": {
+      "file": "748b2d99-ae44-4a0f-af95-b64c9319a987.webp",
+      "contentType": "image/webp",
+      "bytes": 107606,
+      "createdAt": 1785342210603,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/e86125a6-a886-4fee-a379-da3efdef736a?token=d0dbeab4-0db2-4fae-83cb-9de06571bf74",
+      "jobId": "be7a6be8-735b-4d80-a683-29eb8c4a146b",
+      "batchIndex": 0,
+      "width": 640,
+      "height": 640
+    },
+    "3b9ba807-5135-49c5-b8a1-4ed877eb13df": {
+      "file": "3b9ba807-5135-49c5-b8a1-4ed877eb13df.webp",
+      "contentType": "image/webp",
+      "bytes": 110800,
+      "createdAt": 1785342211203,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/ff38e323-7edd-451c-92ac-7d2fad4427fd?token=508e205c-be85-49c2-be3c-761409b4d1a1",
+      "jobId": "be7a6be8-735b-4d80-a683-29eb8c4a146b",
+      "batchIndex": 1,
+      "width": 640,
+      "height": 640
+    },
+    "e70b82b3-8fc3-4d4f-a3b3-20bd7b29ab84": {
+      "file": "e70b82b3-8fc3-4d4f-a3b3-20bd7b29ab84.webp",
+      "contentType": "image/webp",
+      "bytes": 103056,
+      "createdAt": 1785342211807,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/d3fc6d90-81af-493d-96dc-af07f09371b0?token=6b9daf9e-44ec-416e-a9ad-5f1c40efe586",
+      "jobId": "be7a6be8-735b-4d80-a683-29eb8c4a146b",
+      "batchIndex": 2,
+      "width": 640,
+      "height": 640
+    },
+    "12b96912-d7f7-41b0-aaf4-96fc9d2a7412": {
+      "file": "12b96912-d7f7-41b0-aaf4-96fc9d2a7412.webp",
+      "contentType": "image/webp",
+      "bytes": 62842,
+      "createdAt": 1785342246356,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/7e9388f9-c9b0-4d9f-b3fb-757d64f0e7c1?token=eb80c223-bdf0-463d-9d80-a565f9729620",
+      "jobId": "2cbbf759-7610-49d1-95cf-f3043f4ad741",
+      "batchIndex": 0,
+      "width": 640,
+      "height": 640
+    },
+    "5644a831-1880-4cb8-b01e-82b9ee850198": {
+      "file": "5644a831-1880-4cb8-b01e-82b9ee850198.webp",
+      "contentType": "image/webp",
+      "bytes": 59016,
+      "createdAt": 1785342247159,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/0c6829be-cdba-4805-979b-8b65497eb72d?token=1601093c-a220-4740-bcf6-3bf94d272eed",
+      "jobId": "2cbbf759-7610-49d1-95cf-f3043f4ad741",
+      "batchIndex": 1,
+      "width": 640,
+      "height": 640
+    },
+    "c72fae7b-fa12-4d9d-8a95-0db235ff1ac4": {
+      "file": "c72fae7b-fa12-4d9d-8a95-0db235ff1ac4.webp",
+      "contentType": "image/webp",
+      "bytes": 58950,
+      "createdAt": 1785342247956,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/39f33685-7a05-4e49-af9f-516c348807e6?token=7f1bb35a-897b-4aa4-a9a8-5060df9e80e1",
+      "jobId": "2cbbf759-7610-49d1-95cf-f3043f4ad741",
+      "batchIndex": 2,
+      "width": 640,
+      "height": 640
+    },
+    "fe67933d-0285-49f8-bb1d-13cc5f23bd87": {
+      "file": "fe67933d-0285-49f8-bb1d-13cc5f23bd87.webp",
+      "contentType": "image/webp",
+      "bytes": 30340,
+      "createdAt": 1785342525370,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/e2299db9-b702-4e1e-9ad6-8ded687c909a?token=f6cea0a2-ee9c-4394-98d6-9ce294269e53",
+      "jobId": "621a3b40-1b5b-4672-8581-f359598076cb",
+      "batchIndex": 0,
+      "width": 640,
+      "height": 640
+    },
+    "4fd94b9e-2e90-4723-9d8f-0e1616330b07": {
+      "file": "4fd94b9e-2e90-4723-9d8f-0e1616330b07.webp",
+      "contentType": "image/webp",
+      "bytes": 47198,
+      "createdAt": 1785342526222,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/4261764a-9f9c-4f7a-af5b-556df815ad2c?token=1b3d3aa4-327d-4729-a1b0-134087416b0f",
+      "jobId": "621a3b40-1b5b-4672-8581-f359598076cb",
+      "batchIndex": 1,
+      "width": 640,
+      "height": 640
+    },
+    "51f84cf6-53ac-42a9-8872-e335ab80680b": {
+      "file": "51f84cf6-53ac-42a9-8872-e335ab80680b.webp",
+      "contentType": "image/webp",
+      "bytes": 46526,
+      "createdAt": 1785342527020,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/63211281-8437-4701-af6d-42ae65b6b914?token=1b367626-6656-4ba6-850c-157785ac9c6b",
+      "jobId": "621a3b40-1b5b-4672-8581-f359598076cb",
+      "batchIndex": 2,
+      "width": 640,
+      "height": 640
+    },
+    "636b8ac6-c49c-4025-802c-3829a96e4afb": {
+      "file": "636b8ac6-c49c-4025-802c-3829a96e4afb.mp4",
+      "contentType": "video/mp4",
+      "bytes": 1387711,
+      "createdAt": 1785342625260,
+      "sourceUrl": "https://api.bonanzagen.com/api/media/649ab666-0f38-4754-9ccc-36836a8ece67?token=ee7ef833-f82f-4c6d-9280-71a12d1e2f52"
+    },
+    "e6ca1392-0c1a-4b9b-8fd7-f108820aade4": {
+      "file": "e6ca1392-0c1a-4b9b-8fd7-f108820aade4.webp",
+      "contentType": "image/webp",
+      "bytes": 66380,
+      "createdAt": 1785342792621,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/bab98201-78ba-42a7-a562-d827465ada25?token=b1cd8ab4-f5d4-4c97-9846-8e73466f635d",
+      "jobId": "90274b4c-53e3-4b27-b1a6-93040c783222",
+      "batchIndex": 0,
+      "width": 640,
+      "height": 640
+    },
+    "14dff0b6-0eac-45af-a52e-f15eb523f473": {
+      "file": "14dff0b6-0eac-45af-a52e-f15eb523f473.webp",
+      "contentType": "image/webp",
+      "bytes": 68222,
+      "createdAt": 1785342793933,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/3ef89ef7-d0fd-4f48-aac0-3b470a22240c?token=e0e38f47-85e0-46c0-bc4c-3346dc4b3ee8",
+      "jobId": "90274b4c-53e3-4b27-b1a6-93040c783222",
+      "batchIndex": 1,
+      "width": 640,
+      "height": 640
+    },
+    "66b561a3-560a-4630-a8ac-1a78b5d50e46": {
+      "file": "66b561a3-560a-4630-a8ac-1a78b5d50e46.webp",
+      "contentType": "image/webp",
+      "bytes": 51792,
+      "createdAt": 1785342794736,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/a209f5df-af46-4e6a-9421-3c8c56950af2?token=501dc24d-12a1-4379-a729-65eda49d818d",
+      "jobId": "90274b4c-53e3-4b27-b1a6-93040c783222",
+      "batchIndex": 2,
+      "width": 640,
+      "height": 640
+    },
+    "63a65665-4657-45f6-96ac-352c623f4a18": {
+      "file": "63a65665-4657-45f6-96ac-352c623f4a18.mp4",
+      "contentType": "video/mp4",
+      "bytes": 895845,
+      "createdAt": 1785342923857,
+      "sourceUrl": "https://api.bonanzagen.com/api/media/34ac9581-b313-483f-9bba-2d11556d28ad?token=e97dc08c-e165-4a9d-8cb4-3d95310b672e"
+    },
+    "3a110e12-41c1-4e65-9c84-99d45c689876": {
+      "file": "3a110e12-41c1-4e65-9c84-99d45c689876.webp",
+      "contentType": "image/webp",
+      "bytes": 43556,
+      "createdAt": 1785343100340,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/4c051c1b-9a80-43d3-b8cc-b80ba42ef23d?token=562873cf-3994-443a-9d34-4c458b321f9e",
+      "jobId": "20e43713-0fec-4992-8988-682cdc288ae9",
+      "batchIndex": 0,
+      "width": 640,
+      "height": 640
+    },
+    "6924405e-3316-49c5-adeb-f9bd6478af81": {
+      "file": "6924405e-3316-49c5-adeb-f9bd6478af81.webp",
+      "contentType": "image/webp",
+      "bytes": 46896,
+      "createdAt": 1785343100965,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/d146c066-fe2a-433f-927b-fb7491df340e?token=bab803f8-c4cf-4928-8942-d95588a3e88e",
+      "jobId": "20e43713-0fec-4992-8988-682cdc288ae9",
+      "batchIndex": 1,
+      "width": 640,
+      "height": 640
+    },
+    "e07479fe-1fa7-4286-a5d0-cd5dbd0a6381": {
+      "file": "e07479fe-1fa7-4286-a5d0-cd5dbd0a6381.webp",
+      "contentType": "image/webp",
+      "bytes": 38886,
+      "createdAt": 1785343101587,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/b491f48a-74b4-4b7f-b37f-10cb7a4f9614?token=fef1c7ef-d1f3-4a2e-b326-e446523507f9",
+      "jobId": "20e43713-0fec-4992-8988-682cdc288ae9",
+      "batchIndex": 2,
+      "width": 640,
+      "height": 640
+    },
+    "c9cfed4a-cd5b-4d2e-a025-806acdc291a3": {
+      "file": "c9cfed4a-cd5b-4d2e-a025-806acdc291a3.png",
+      "contentType": "image/png",
+      "bytes": 70,
+      "createdAt": 1785344008942,
+      "sourceUrl": "upload:1x1.png",
+      "extra": {
+        "uploaded": true,
+        "isUploaded": true,
+        "filename": "1x1.png"
+      }
+    },
+    "ee491eda-780d-4b1a-ad6a-b4b97e4c4a70": {
+      "file": "ee491eda-780d-4b1a-ad6a-b4b97e4c4a70.webp",
+      "contentType": "image/webp",
+      "bytes": 53954,
+      "createdAt": 1785344247165,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/e641c69c-4c53-4b7c-ba26-3eb131e430b6?token=84e0d2e1-0508-44d4-a24b-01c08ae0e8c9",
+      "jobId": "8c5d4ec6-cb41-4927-b86d-01c277261dbf",
+      "batchIndex": 0,
+      "width": 640,
+      "height": 640
+    },
+    "044cb136-fe49-48bc-86fa-eb6ba7256608": {
+      "file": "044cb136-fe49-48bc-86fa-eb6ba7256608.webp",
+      "contentType": "image/webp",
+      "bytes": 52756,
+      "createdAt": 1785344247967,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/5c80cc25-9ed2-47f6-9740-4ff81d1a6050?token=6f4da6bf-d8f8-4aff-b53a-1762de6bca08",
+      "jobId": "8c5d4ec6-cb41-4927-b86d-01c277261dbf",
+      "batchIndex": 1,
+      "width": 640,
+      "height": 640
+    },
+    "da10c2d9-8a53-4712-b888-d931458a69de": {
+      "file": "da10c2d9-8a53-4712-b888-d931458a69de.webp",
+      "contentType": "image/webp",
+      "bytes": 50628,
+      "createdAt": 1785344248762,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/a42ab2c7-1608-4fb8-92d1-7611c35bdd06?token=814953b4-4bc3-4b6e-8b12-6029bc55d1d5",
+      "jobId": "8c5d4ec6-cb41-4927-b86d-01c277261dbf",
+      "batchIndex": 2,
+      "width": 640,
+      "height": 640
+    },
+    "b1911f3d-13db-48e2-8e95-c644be1d5b33": {
+      "file": "b1911f3d-13db-48e2-8e95-c644be1d5b33.webp",
+      "contentType": "image/webp",
+      "bytes": 70066,
+      "createdAt": 1785344386539,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/003c7f9c-b0ad-489c-af82-16a9dc4a6c98?token=c2709ce5-8671-4c71-aafd-b54f2a2f21b4",
+      "jobId": "4fe96f53-636d-4bf9-9f65-01d9c0949359",
+      "batchIndex": 0,
+      "width": 480,
+      "height": 848
+    },
+    "267ac1b5-2c77-41a6-ac75-6004dd5f6500": {
+      "file": "267ac1b5-2c77-41a6-ac75-6004dd5f6500.webp",
+      "contentType": "image/webp",
+      "bytes": 60328,
+      "createdAt": 1785344387144,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/8bf9e9e2-17ec-48de-9072-517a91548efb?token=d3298c00-f2a6-49dd-aa7c-efab26196dd3",
+      "jobId": "4fe96f53-636d-4bf9-9f65-01d9c0949359",
+      "batchIndex": 1,
+      "width": 480,
+      "height": 848
+    },
+    "3d5f3cd5-43aa-48c4-ad66-c19944e96fe5": {
+      "file": "3d5f3cd5-43aa-48c4-ad66-c19944e96fe5.webp",
+      "contentType": "image/webp",
+      "bytes": 81068,
+      "createdAt": 1785344387746,
+      "sourceUrl": "https://api.bonanzagen.com/api/images/b156c059-5eb6-4bcf-b039-63bdd1b47522?token=17109ce6-e5cd-42d6-ab9b-2caa3e10a6f0",
+      "jobId": "4fe96f53-636d-4bf9-9f65-01d9c0949359",
+      "batchIndex": 2,
+      "width": 480,
+      "height": 848
+    },
+    "c15afa19-2906-4a0f-93f7-5bc6a2efed93": {
+      "file": "c15afa19-2906-4a0f-93f7-5bc6a2efed93.mp4",
+      "contentType": "video/mp4",
+      "bytes": 876741,
+      "createdAt": 1785344755480,
+      "sourceUrl": "https://api.bonanzagen.com/api/media/3386ceeb-6b57-4441-8924-47668e6b9866?token=78b2186c-d0c2-4fb6-9685-0e553d26fc0c"
+    }
+  }
+}

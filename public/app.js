@@ -222,6 +222,40 @@ function ensureApiKeyFilled() {
   return v;
 }
 
+
+/** Safely parse JSON API responses (avoid DOCTYPE HTML → JSON.parse crash). */
+async function readJson(res) {
+  const ct = String(res.headers.get('content-type') || '');
+  const text = await res.text();
+  const trimmed = (text || '').trim();
+  if (!trimmed) return {};
+  if (
+    trimmed.startsWith('<!DOCTYPE') ||
+    trimmed.startsWith('<!doctype') ||
+    trimmed.startsWith('<html') ||
+    (ct.includes('text/html') && !trimmed.startsWith('{') && !trimmed.startsWith('['))
+  ) {
+    const err = new Error(
+      '伺服器回傳了 HTML 而非 JSON。請用本機閘道開啟：http://127.0.0.1:8790/ （不要用 Live Server、file:// 或其他埠）。'
+    );
+    err.code = 'html_instead_of_json';
+    err.status = res.status;
+    err.bodyPreview = trimmed.slice(0, 180);
+    throw err;
+  }
+  try {
+    return JSON.parse(trimmed);
+  } catch (e) {
+    const err = new Error(
+      '無法解析 JSON（HTTP ' + res.status + '）：' + String(e?.message || e).slice(0, 120)
+    );
+    err.code = 'invalid_json';
+    err.status = res.status;
+    err.bodyPreview = trimmed.slice(0, 180);
+    throw err;
+  }
+}
+
 function headers() {
   const h = { 'Content-Type': 'application/json', Accept: 'application/json' };
   const key = ensureApiKeyFilled();
@@ -242,6 +276,36 @@ function authErrorMessage(status, data) {
     );
   }
   return raw || '請求失敗 (' + status + ')';
+}
+
+
+/** Map gateway error codes to clearer Traditional Chinese tips */
+function formatUpstreamError(status, data, kind) {
+  const code = data?.error?.code || '';
+  const raw = data?.error?.message || data?.bonanza?.note || data?.message || '';
+  if (status === 401 || code === 'invalid_api_key') {
+    return authErrorMessage(status, data);
+  }
+  if (code === 'queue_full' || /queue is full/i.test(raw)) {
+    const base =
+      '上游佇列已滿（Free 通常同時只能跑 1–2 個生成）。請到 bonanzagen.com 等目前任務完成後再試；勿連續連點，多段影片會佔多個名額。可新增多 Cookie 戶口分流。';
+    const short = String(raw).split('Upstream Free')[0].trim();
+    return base + (short ? ' — ' + short : '');
+  }
+  if (code === 'all_accounts_busy' || code === 'all_accounts_failed') {
+    return (
+      '所有戶口佇列皆滿或失敗。請新增 Cookie 戶口、等待 cooldown，或稍後再試。' +
+      (raw ? ' — ' + raw : '')
+    );
+  }
+  if (status === 504 || code === 'queued_timeout' || code === 'video_timeout') {
+    const tip =
+      kind === 'video'
+        ? ' — 可加大 VIDEO_TIMEOUT_MS（Free 影片佇列常要 10–20 分鐘）'
+        : ' — 可設 BONANZA_COOKIE 或加大 parallel / GENERATE_TIMEOUT_MS';
+    return (raw || '閘道逾時') + tip;
+  }
+  return raw || 'HTTP ' + status;
 }
 
 function setText(id, text, className) {
@@ -269,7 +333,7 @@ function showCookieMeta(meta) {
 async function refreshCookieConfig() {
   try {
     const res = await fetch('/api/cookie-config', { headers: headers() });
-    const data = await res.json();
+    const data = await readJson(res);
     if (res.ok && data) {
       showCookieMeta(data);
       return data;
@@ -280,12 +344,206 @@ async function refreshCookieConfig() {
   return null;
 }
 
+
+async function refreshAccounts() {
+  const list = $('accList');
+  const stat = $('accPoolStat');
+  const pill = $('accountsPill');
+  try {
+    const res = await fetch('/api/accounts', { headers: headers() });
+    const data = await readJson(res).catch(() => ({}));
+    if (!res.ok) {
+      if (stat) stat.textContent = '無法讀取 pool';
+      if (pill) {
+        pill.textContent = 'acc ?';
+        pill.className = 'pill warn';
+      }
+      if (list) list.innerHTML = '';
+      return null;
+    }
+    const accounts = data.accounts || [];
+    const enabled = data.enabled != null ? data.enabled : accounts.filter((a) => a.enabled).length;
+    const count = data.count != null ? data.count : accounts.length;
+    const inflight = data.inflightTotal || 0;
+    if (stat) {
+      stat.textContent = enabled + '/' + count + ' enabled · inflight ' + inflight + ' · ' + (data.strategy || 'least_busy');
+      stat.className = 'stat-value ' + (enabled ? 'ok' : 'warn');
+    }
+    if (pill) {
+      pill.textContent = 'acc ' + enabled + '/' + count;
+      pill.className = 'pill ' + (enabled ? 'ok' : 'warn');
+      pill.title = 'Account pool least_busy · inflight ' + inflight;
+    }
+    if (list) {
+      if (!accounts.length) {
+        list.innerHTML = '<p class="hint muted">尚無戶口。上方 Cookie 儲存會建立 env-default；或在此新增第二戶。</p>';
+      } else {
+        list.innerHTML = accounts
+          .map((a) => {
+            const st = a.stats || {};
+            const cool = a.cooling
+              ? '<span class="chip-mini warn">cooldown</span>'
+              : '';
+            const en = a.enabled
+              ? '<span class="chip-mini ok">on</span>'
+              : '<span class="chip-mini warn">off</span>';
+            const tok = a.meta?.hasSessionToken || a.hasSessionToken
+              ? '<span class="chip-mini ok">session</span>'
+              : '<span class="chip-mini warn">no token</span>';
+            const inf = '<span class="chip-mini">in ' + (a.inflight || 0) + '</span>';
+            const qf = st.queueFull ? '<span class="chip-mini warn">qf ' + st.queueFull + '</span>' : '';
+            const disClass = a.enabled ? '' : ' disabled';
+            return (
+              '<div class="acc-row' +
+              disClass +
+              '" data-id="' +
+              a.id +
+              '">' +
+              '<span class="acc-label"></span>'.replace('></', '>' + escapeHtml(a.label || a.id) + '</') +
+              '<span class="acc-id">' +
+              escapeHtml(a.id) +
+              '</span>' +
+              '<span class="acc-badges">' +
+              en +
+              tok +
+              inf +
+              cool +
+              qf +
+              '</span>' +
+              '<span class="acc-actions">' +
+              '<button type="button" class="btn ghost btn-acc-toggle" data-id="' +
+              a.id +
+              '" data-en="' +
+              (a.enabled ? '0' : '1') +
+              '">' +
+              (a.enabled ? '停用' : '啟用') +
+              '</button>' +
+              '<button type="button" class="btn ghost btn-acc-del" data-id="' +
+              a.id +
+              '">刪除</button>' +
+              '</span></div>'
+            );
+          })
+          .join('');
+        list.querySelectorAll('.btn-acc-toggle').forEach((btn) => {
+          btn.onclick = () => toggleAccount(btn.getAttribute('data-id'), btn.getAttribute('data-en') === '1');
+        });
+        list.querySelectorAll('.btn-acc-del').forEach((btn) => {
+          btn.onclick = () => deleteAccount(btn.getAttribute('data-id'));
+        });
+      }
+    }
+    return data;
+  } catch (e) {
+    if (stat) stat.textContent = String(e.message || e);
+    return null;
+  }
+}
+
+function escapeHtml(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function accountNoteFromData(data) {
+  const id = data?.bonanza?.accountId || data?.bonanza?.accountLabel;
+  const fo = data?.bonanza?.accountFailover;
+  let t = '';
+  if (data?.bonanza?.accountLabel || data?.bonanza?.accountId) {
+    t += ' · 戶口 ' + (data.bonanza.accountLabel || data.bonanza.accountId);
+  }
+  if (fo && fo.retries) {
+    t += ' · failover×' + fo.retries;
+  }
+  return t;
+}
+
+async function toggleAccount(id, enable) {
+  if (!id) return;
+  const path = '/api/accounts/' + encodeURIComponent(id) + (enable ? '/enable' : '/disable');
+  const res = await fetch(path, { method: 'POST', headers: headers(), body: '{}' });
+  const data = await readJson(res).catch(() => ({}));
+  if (!res.ok) {
+    if ($('accMsg')) {
+      $('accMsg').textContent = data?.error?.message || '操作失敗';
+      $('accMsg').className = 'msg bad';
+    }
+    return;
+  }
+  if ($('accMsg')) {
+    $('accMsg').textContent = (enable ? '已啟用 ' : '已停用 ') + id;
+    $('accMsg').className = 'msg ok';
+  }
+  await refreshAccounts();
+}
+
+async function deleteAccount(id) {
+  if (!id) return;
+  if (!confirm('刪除戶口 ' + id + '？')) return;
+  const res = await fetch('/api/accounts/' + encodeURIComponent(id), {
+    method: 'DELETE',
+    headers: headers(),
+  });
+  const data = await readJson(res).catch(() => ({}));
+  if (!res.ok) {
+    if ($('accMsg')) {
+      $('accMsg').textContent = data?.error?.message || '刪除失敗';
+      $('accMsg').className = 'msg bad';
+    }
+    return;
+  }
+  if ($('accMsg')) {
+    $('accMsg').textContent = '已刪除 ' + id;
+    $('accMsg').className = 'msg ok';
+  }
+  await refreshAccounts();
+  await refreshHealth();
+refreshAccounts().catch(() => {});
+
+if ($('btnAccAdd')) {
+  $('btnAccAdd').onclick = async () => {
+    const label = ($('accLabel') && $('accLabel').value) || '';
+    const cookie = ($('accCookie') && $('accCookie').value) || '';
+    $('accMsg').textContent = '新增中…';
+    $('accMsg').className = 'msg warn';
+    try {
+      const res = await fetch('/api/accounts', {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify({ label: label || undefined, cookie }),
+      });
+      const data = await readJson(res).catch(() => ({}));
+      if (!res.ok) {
+        $('accMsg').textContent = data?.error?.message || authErrorMessage(res.status, data) || '新增失敗';
+        $('accMsg').className = 'msg bad';
+        return;
+      }
+      if ($('accCookie')) $('accCookie').value = '';
+      $('accMsg').textContent = '已新增 ' + (data.account?.label || data.account?.id || '');
+      $('accMsg').className = 'msg ok';
+      await refreshAccounts();
+      await refreshHealth();
+    } catch (e) {
+      $('accMsg').textContent = String(e.message || e);
+      $('accMsg').className = 'msg bad';
+    }
+  };
+}
+if ($('btnAccRefresh')) {
+  $('btnAccRefresh').onclick = () => refreshAccounts();
+}
+
+}
+
 async function refreshHealth() {
   const pill = $('healthPill');
   const cookiePill = $('cookiePill');
   try {
     const res = await fetch('/health');
-    const data = await res.json();
+    const data = await readJson(res);
     const upRaw = data?.upstream?.health;
     const up =
       (typeof upRaw === 'object' && (upRaw.status || upRaw?.data?.status)) ||
@@ -315,6 +573,13 @@ async function refreshHealth() {
     // detail meta (names / preview) — best-effort
     refreshCookieConfig().catch(() => {});
     refreshApiKeyConfig().catch(() => {});
+    refreshAccounts().catch(() => {});
+
+    const acc = data.accounts;
+    if (acc && $('accountsPill') && acc.count != null) {
+      $('accountsPill').textContent = 'acc ' + (acc.enabled || 0) + '/' + acc.count;
+      $('accountsPill').className = 'pill ' + (acc.enabled ? 'ok' : 'warn');
+    }
 
     return data;
   } catch {
@@ -334,7 +599,7 @@ async function refreshApiKeyConfig() {
   const el = $('keyServerStat');
   try {
     const res = await fetch('/api/api-key-config', { headers: headers() });
-    const data = await res.json().catch(() => ({}));
+    const data = await readJson(res).catch(() => ({}));
     if (!res.ok && res.status !== 401) {
       if (el) el.textContent = '伺服器 Key：無法讀取';
       return null;
@@ -425,7 +690,7 @@ if ($('btnSaveKeyServer')) {
           body: JSON.stringify({ apiKey: v }),
         });
       }
-      const data = await res.json().catch(() => ({}));
+      const data = await readJson(res).catch(() => ({}));
       if (!res.ok) {
         $('keyMsg').textContent =
           data?.error?.message ||
@@ -459,7 +724,7 @@ if ($('btnClearKeyServer')) {
         method: 'DELETE',
         headers: headers(),
       });
-      const data = await res.json().catch(() => ({}));
+      const data = await readJson(res).catch(() => ({}));
       if (!res.ok) {
         $('keyMsg').textContent = data?.error?.message || '清除失敗';
         $('keyMsg').className = 'msg bad';
@@ -483,7 +748,7 @@ $('btnCheckKey').onclick = async () => {
   $('keyMsg').className = 'msg';
   try {
     const res = await fetch('/api/auth-check', { headers: headers() });
-    const data = await res.json();
+    const data = await readJson(res);
     if (res.ok) {
       $('keyMsg').textContent = `有效 · …${data.keySuffix || ''}`;
       $('keyMsg').className = 'msg ok';
@@ -590,7 +855,7 @@ if ($('btnSaveCookie')) {
         headers: headers(),
         body: JSON.stringify({ cookie: raw }),
       });
-      const data = await res.json();
+      const data = await readJson(res);
       if (!res.ok) {
         $('cookieMsg').textContent =
           res.status === 401 || data?.error?.code === 'invalid_api_key'
@@ -629,7 +894,7 @@ if ($('btnClearCookie')) {
         method: 'DELETE',
         headers: headers(),
       });
-      const data = await res.json();
+      const data = await readJson(res);
       if (!res.ok) {
         $('cookieMsg').textContent =
           res.status === 401 || data?.error?.code === 'invalid_api_key'
@@ -777,7 +1042,7 @@ $('btnGen').onclick = async () => {
       headers: headers(),
       body: JSON.stringify(body),
     });
-    const data = await res.json();
+    const data = await readJson(res);
     const ms = Date.now() - t0;
     // Avoid dumping multi-MB b64 into rawOut
     const rawView = JSON.parse(JSON.stringify(data, (k, v) => {
@@ -815,15 +1080,13 @@ $('btnGen').onclick = async () => {
     } else {
       $('preview').className = 'preview empty';
       $('preview').textContent = data?.error?.code || data?.bonanza?.status || '無圖片';
-      let msg =
-        res.status === 401 || data?.error?.code === 'invalid_api_key'
-          ? authErrorMessage(res.status, data)
-          : data?.error?.message || data?.bonanza?.note || `HTTP ${res.status}`;
-      if (res.status === 504 || data?.error?.code === 'queued_timeout') {
-        msg += ' — 可設 BONANZA_COOKIE 或加大 parallel / GENERATE_TIMEOUT_MS';
-      }
+      const msg = formatUpstreamError(res.status, data, 'image');
+      const soft = res.status === 504 || data?.error?.code === 'queue_full' || data?.error?.code === 'queued_timeout';
       $('genMsg').textContent = `${msg} · ${formatElapsed(ms)}`;
-      $('genMsg').className = 'msg ' + (res.status === 504 ? 'warn' : 'bad');
+      $('genMsg').className = 'msg ' + (soft ? 'warn' : 'bad');
+      if (data?.error?.code === 'queue_full') {
+        $('preview').textContent = 'queue_full · 上游佇列已滿';
+      }
     }
   } catch (e) {
     $('genMsg').textContent = String(e.message || e);
@@ -848,7 +1111,7 @@ refreshHealth();
   try {
     ensureApiKeyFilled();
     let res = await fetch('/api/auth-check', { headers: headers() });
-    let data = await res.json().catch(() => ({}));
+    let data = await readJson(res).catch(() => ({}));
     const el = $('keyMsg');
     if (!el) return;
 
@@ -863,7 +1126,7 @@ refreshHealth();
         if (input) input.value = DEFAULT_LOCAL_KEY;
         localStorage.setItem(KEY, DEFAULT_LOCAL_KEY);
         res = await fetch('/api/auth-check', { headers: headers() });
-        data = await res.json().catch(() => ({}));
+        data = await readJson(res).catch(() => ({}));
         if (res.ok) {
           el.textContent =
             '已自動改用本機預設 Key（dev-secret）· …' + (data.keySuffix || '');
@@ -1056,7 +1319,7 @@ if ($('btnVideo')) {
         headers: headers(),
         body: JSON.stringify(body),
       });
-      const data = await res.json();
+      const data = await readJson(res);
       const ms = Date.now() - t0;
       const rawView = JSON.parse(
         JSON.stringify(data, (k, v) => {
@@ -1085,15 +1348,16 @@ if ($('btnVideo')) {
       } else {
         $('preview').className = 'preview empty';
         $('preview').textContent = data?.error?.code || data?.bonanza?.status || '無影片';
-        let msg =
-          res.status === 401 || data?.error?.code === 'invalid_api_key'
-            ? authErrorMessage(res.status, data)
-            : data?.error?.message || data?.bonanza?.note || `HTTP ${res.status}`;
-        if (res.status === 504 || data?.error?.code === 'video_timeout') {
-          msg += ' — 可加大 VIDEO_TIMEOUT_MS';
-        }
+        const msg = formatUpstreamError(res.status, data, 'video');
+        const soft =
+          res.status === 504 ||
+          data?.error?.code === 'queue_full' ||
+          data?.error?.code === 'video_timeout';
         $('videoMsg').textContent = `${msg} · ${formatElapsed(ms)}`;
-        $('videoMsg').className = 'msg ' + (res.status === 504 ? 'warn' : 'bad');
+        $('videoMsg').className = 'msg ' + (soft ? 'warn' : 'bad');
+        if (data?.error?.code === 'queue_full') {
+          $('preview').textContent = 'queue_full · 上游佇列已滿';
+        }
       }
     } catch (e) {
       $('videoMsg').textContent = String(e.message || e);
@@ -1144,7 +1408,7 @@ async function uploadSelectedFile() {
       content_type: file.type || undefined,
     }),
   });
-  const data = await res.json().catch(() => ({}));
+  const data = await readJson(res).catch(() => ({}));
   if (!res.ok) {
     const msg =
       res.status === 401 || data?.error?.code === 'invalid_api_key'

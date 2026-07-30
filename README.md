@@ -22,6 +22,7 @@ Client  --API_KEY-->  bonanza-gen-api  --WS-->  api.bonanzagen.com
 | 控制台 | `/` 測試 UI、`/docs.html` 文件 |
 | Vercel | Serverless `api/*`，Hobby `maxDuration=60` |
 | 本機 | `server.mjs` 可設 180s+ 超時 |
+| 多 Cookie 戶口 | 本機 Account Pool least-busy + queue_full 換戶 · [`docs/ACCOUNTS.md`](docs/ACCOUNTS.md) |
 
 ## 快速開始（本機）
 

@@ -139,3 +139,9 @@ Gateway 實作：[`lib/config.js`](../lib/config.js) `bonanzaCookie` ← `BONANZ
 完整閘門與錯誤碼見：
 
 `bonanzagen_api_analysis/reports/bonanzagen_上游登入方式試驗報告.md`
+
+---
+
+## 多戶口（本機）
+
+若要**同時使用多個 Cookie 分流**（least-busy + queue_full 自動換戶），見 [`ACCOUNTS.md`](./ACCOUNTS.md) 與控制台「多戶口 Account Pool」。單 Cookie 仍用本頁流程即可。

@@ -20,6 +20,7 @@
     <div class="top-actions">
       <span id="healthPill" class="pill">…</span>
       <span id="cookiePill" class="pill" title="伺服器 .env 的 BONANZA_COOKIE">cookie …</span>
+      <span id="accountsPill" class="pill" title="Account pool">acc …</span>
       <a class="link" href="/docs.html">API Docs</a>
     </div>
   </header>
@@ -136,6 +137,32 @@
         · <code>docs/BONANZA_COOKIE.md</code>
         · <code>POST /api/cookie-config</code>
       </p>
+    </section>
+
+    <section class="card span-2" id="accountsCard">
+      <h2>多戶口 Account Pool</h2>
+      <p class="hint">本機 least-busy 分流：多個 Cookie 各有獨立上游佇列；遇 queue_full 自動換戶。資料存 <code>data/accounts.json</code>（不進 Git）。</p>
+      <div class="row-2">
+        <label class="field">
+          <span>標籤 label</span>
+          <input id="accLabel" type="text" placeholder="free-2" autocomplete="off" spellcheck="false" />
+        </label>
+        <label class="field">
+          <span>狀態</span>
+          <span id="accPoolStat" class="stat-value muted" style="display:block;padding-top:8px">—</span>
+        </label>
+      </div>
+      <label class="field">
+        <span>Cookie（完整 header 或 session_token=…）</span>
+        <textarea id="accCookie" rows="2" placeholder="貼上第二個（或更多）帳號的 Cookie" spellcheck="false" autocomplete="off"></textarea>
+      </label>
+      <div class="row row-tight">
+        <button type="button" id="btnAccAdd" class="btn primary">新增戶口</button>
+        <button type="button" id="btnAccRefresh" class="btn ghost">重新整理列表</button>
+      </div>
+      <p id="accMsg" class="msg"></p>
+      <div id="accList" class="acc-list"></div>
+      <p class="hint mono-hint">API：<code>GET|POST /api/accounts</code> · <code>PATCH|DELETE /api/accounts/:id</code> · 生成可選 <code>account_id</code></p>
     </section>
 
     <section class="card span-3">
